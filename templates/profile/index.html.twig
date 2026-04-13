@@ -1,0 +1,213 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil - Forum Voyage{% endblock %}
+
+{% block body %}
+{# Cover Header #}
+<div class="profile-cover rounded-top mb-0">
+    <div class="profile-cover-overlay"></div>
+    <div class="profile-info text-center text-white position-relative">
+        {% if user.profilePhotoPath %}
+            <img src="{{ asset('uploads/profiles/' ~ user.profilePhotoPath) }}"
+                 class="rounded-circle border border-4 border-white shadow profile-avatar" width="120" height="120" alt="{{ user.username }}">
+        {% else %}
+            <div class="rounded-circle bg-white d-flex align-items-center justify-content-center mx-auto shadow profile-avatar"
+                 style="width:120px;height:120px;">
+                <span class="text-primary fw-bold" style="font-size:3rem;">{{ user.username|first|upper }}</span>
+            </div>
+        {% endif %}
+        <h3 class="mt-3 fw-bold">{{ user.username }}</h3>
+        <p class="mb-0 opacity-75"><i class="far fa-calendar me-1"></i>Membre depuis {{ user.createdAt|date('d/m/Y') }}</p>
+        <a href="{{ path('app_profile_edit') }}" class="btn btn-light btn-sm mt-2">
+            <i class="fas fa-edit me-1"></i>Modifier le profil
+        </a>
+    </div>
+</div>
+
+{# Stats Cards #}
+<div class="row g-3 mt-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center stat-card">
+            <div class="card-body">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-2">
+                    <i class="fas fa-pen"></i>
+                </div>
+                <h3 class="fw-bold mb-0">{{ postCount }}</h3>
+                <small class="text-muted">Publications</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center stat-card">
+            <div class="card-body">
+                <div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-2">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="fw-bold mb-0">{{ totalLikes }}</h3>
+                <small class="text-muted">J'aime reçus</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center stat-card">
+            <div class="card-body">
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-2">
+                    <i class="fas fa-smile"></i>
+                </div>
+                <h3 class="fw-bold mb-0">{{ totalReactions }}</h3>
+                <small class="text-muted">Réactions</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center stat-card">
+            <div class="card-body">
+                <div class="stat-icon bg-info bg-opacity-10 text-info mx-auto mb-2">
+                    <i class="fas fa-comment"></i>
+                </div>
+                <h3 class="fw-bold mb-0">{{ totalComments }}</h3>
+                <small class="text-muted">Commentaires</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Charts Row #}
+<div class="row g-3 mt-3">
+    {# Posts Per Month Chart #}
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fas fa-chart-bar me-2 text-primary"></i>Publications par mois</h5>
+                <canvas id="postsChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    {# Reaction Breakdown #}
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fas fa-chart-pie me-2 text-warning"></i>Répartition des réactions</h5>
+                {% if reactionBreakdown is not empty %}
+                    <canvas id="reactionsChart" height="250"></canvas>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-smile-wink fs-1"></i>
+                        <p class="mt-2">Pas encore de réactions</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# My Posts Grid #}
+<h4 class="fw-bold mt-5 mb-3"><i class="fas fa-images me-2 text-primary"></i>Mes Publications</h4>
+<div class="row g-3">
+    {% for post in posts %}
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 profile-post-card">
+            {% if post.cheminPhoto %}
+                <img src="{{ asset('uploads/posts/' ~ post.cheminPhoto) }}" class="card-img-top"
+                     style="height: 200px; object-fit: cover;" alt="Post" loading="lazy">
+            {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height:200px;">
+                    <i class="fas fa-image text-muted fs-1"></i>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <p class="card-text small">{{ post.description|slice(0, 80) }}{% if post.description|length > 80 %}...{% endif %}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted"><i class="far fa-clock me-1"></i>{{ post.dateCreation|date('d/m/Y') }}</small>
+                    <div>
+                        <span class="badge bg-danger bg-opacity-10 text-danger"><i class="fas fa-heart me-1"></i>{{ post.likes }}</span>
+                        <span class="badge bg-info bg-opacity-10 text-info"><i class="fas fa-comment me-1"></i>{{ post.comments|length }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 d-flex gap-1">
+                <a href="{{ path('app_post_show', {id: post.id}) }}" class="btn btn-outline-primary btn-sm flex-fill">
+                    <i class="fas fa-eye me-1"></i>Voir
+                </a>
+                <a href="{{ path('app_post_edit', {id: post.id}) }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form action="{{ path('app_post_delete', {id: post.id}) }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
+                    <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Supprimer ?')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-camera text-muted fs-1"></i>
+        <p class="text-muted mt-2">Vous n'avez pas encore de publication. <a href="{{ path('app_forum') }}">Créez-en une !</a></p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Posts per month chart
+    const postsData = {{ postsPerMonth|json_encode|raw }};
+    const labels = Object.keys(postsData).reverse();
+    const values = Object.values(postsData).reverse();
+
+    if (labels.length > 0) {
+        new Chart(document.getElementById('postsChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Publications',
+                    data: values,
+                    backgroundColor: 'rgba(21, 101, 192, 0.7)',
+                    borderColor: 'rgba(21, 101, 192, 1)',
+                    borderWidth: 1,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    }
+
+    // Reaction breakdown chart
+    const reactionData = {{ reactionBreakdown|json_encode|raw }};
+    const reactionLabels = Object.keys(reactionData);
+    const reactionValues = Object.values(reactionData);
+
+    if (reactionLabels.length > 0) {
+        const colors = ['#e74c3c', '#f39c12', '#3498db', '#2ecc71', '#9b59b6'];
+        new Chart(document.getElementById('reactionsChart'), {
+            type: 'doughnut',
+            data: {
+                labels: reactionLabels,
+                datasets: [{
+                    data: reactionValues,
+                    backgroundColor: colors.slice(0, reactionLabels.length),
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 14 } } }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

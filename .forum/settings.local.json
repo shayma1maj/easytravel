@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(unzip -o \"C:/Users/easyc/Downloads/forum-agence-voyage\\(6\\).zip\" -d /tmp/java_project)",
+      "Bash(php bin/console doctrine:database:create --if-not-exists)",
+      "Bash(composer install:*)",
+      "Bash(php bin/console doctrine:schema:create)",
+      "Bash(composer require:*)",
+      "Bash(php bin/console doctrine:fixtures:load --no-interaction)",
+      "Bash(php bin/console doctrine:migrations:diff --no-interaction)",
+      "Bash(php bin/phpunit tests/Entity/)",
+      "Bash(php bin/phpunit tests/Controller/)",
+      "Bash(php bin/console debug:router)",
+      "Bash(php bin/console cache:clear)",
+      "Bash(php bin/console doctrine:schema:validate --skip-sync)",
+      "Bash(\"C:/xampp/mysql/bin/mysql.exe\" -u root agence_voyage_db -e \"SHOW TABLES;\")",
+      "Bash(\"C:/xampp/mysql/bin/mysql.exe\" -u root agence_voyage_db -e \"SHOW COLUMNS FROM users; SELECT '---'; SHOW COLUMNS FROM posts; SELECT '---'; SHOW COLUMNS FROM comments; SELECT '---'; SHOW COLUMNS FROM reactions;\")",
+      "Bash(C:/xampp/mysql/bin/mysql.exe -u root agence_voyage_db -e ':*)",
+      "Bash(\"C:/xampp/mysql/bin/mysql.exe\" -u root agence_voyage_db -e \"SELECT id, username FROM users;\")",
+      "Bash(php -r 'require '\\\\''vendor/autoload.php'\\\\''; $h = new Symfony\\\\Component\\\\PasswordHasher\\\\Hasher\\\\NativePasswordHasher\\(\\); echo '\\\\''admin:'\\\\''.$h->hash\\('\\\\''admin'\\\\''\\).PHP_EOL; echo '\\\\''password:'\\\\''.$h->hash\\('\\\\''password'\\\\''\\).PHP_EOL;')",
+      "Bash(C:/xampp/mysql/bin/mysql.exe -u root agence_voyage_db -e 'UPDATE users SET password='\\\\''$2y$13$ZRT3R9niSQ.Vz2GZ72D8h.Ud1wKGlqsenT4GbDXXpXjdns.jRX1ui'\\\\'', roles='\\\\''[\"ROLE_ADMIN\"]'\\\\'', email='\\\\''shayma@forum-voyage.com'\\\\'' WHERE username='\\\\''shayma'\\\\''; SELECT id, username, email, roles, LEFT\\(password,30\\) AS pw FROM users;')",
+      "Bash(php bin/console cache:clear --no-warmup)",
+      "Bash(php bin/phpunit --no-coverage)",
+      "Bash(php bin/console router:match /login)"
+    ]
+  }
+}

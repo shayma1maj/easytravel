@@ -1,0 +1,258 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fil d'actualité - Forum Voyage{% endblock %}
+
+{% block body %}
+<div class="row">
+    {# Left Sidebar - Create Post #}
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow-sm border-0 sticky-top" style="top: 1rem;">
+            <div class="card-body">
+                <h5 class="card-title fw-bold"><i class="fas fa-plus-circle me-2 text-primary"></i>Nouvelle Publication</h5>
+                <hr>
+                <form action="{{ path('app_post_new') }}" method="post" enctype="multipart/form-data">
+                    {{ form_widget(postForm) }}
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-outline-secondary ai-suggest-btn" type="button" data-type="description">
+                            <i class="fas fa-magic me-1"></i>Suggestion IA
+                        </button>
+                    </div>
+                    <input type="hidden" name="post[_token]" value="{{ csrf_token('post') }}">
+                    <button type="submit" class="btn btn-primary w-100 mt-3 fw-semibold">
+                        <i class="fas fa-paper-plane me-2"></i>Publier
+                    </button>
+                </form>
+            </div>
+
+            {# AI Destination Suggester #}
+            <div class="card-body border-top">
+                <h6 class="fw-bold"><i class="fas fa-robot me-2 text-info"></i>Assistant IA</h6>
+                <div class="input-group input-group-sm mt-2">
+                    <input type="text" class="form-control" id="aiPrompt" placeholder="Ex: plage, montagne...">
+                    <button class="btn btn-info text-white" type="button" id="aiSuggestBtn">
+                        <i class="fas fa-magic"></i>
+                    </button>
+                </div>
+                <div id="aiResult" class="mt-2 small"></div>
+            </div>
+        </div>
+    </div>
+
+    {# Main Feed #}
+    <div class="col-lg-6">
+        {# Search & Filter Bar #}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <form method="get" action="{{ path('app_forum') }}" class="search-form">
+                    <div class="input-group mb-2">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" name="keyword" class="form-control" placeholder="Rechercher des publications..."
+                               value="{{ keyword }}">
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}" placeholder="Du">
+                        </div>
+                        <div class="col-md-3">
+                            <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}" placeholder="Au">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="min_likes" class="form-control form-control-sm" value="{{ min_likes }}" placeholder="Min likes" min="0">
+                        </div>
+                        <div class="col-md-2">
+                            <select name="sort" class="form-select form-select-sm">
+                                <option value="recent" {{ sort == 'recent' ? 'selected' }}>Récent</option>
+                                <option value="oldest" {{ sort == 'oldest' ? 'selected' }}>Ancien</option>
+                                <option value="most_liked" {{ sort == 'most_liked' ? 'selected' }}>+ Aimé</option>
+                                <option value="least_liked" {{ sort == 'least_liked' ? 'selected' }}>- Aimé</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-1">
+                            <button type="submit" class="btn btn-primary btn-sm flex-fill"><i class="fas fa-filter"></i></button>
+                            <a href="{{ path('app_forum') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
+                        </div>
+                    </div>
+                </form>
+                {% if keyword or date_from or date_to or min_likes %}
+                    <small class="text-muted mt-2 d-block">{{ posts|length }} résultat(s) trouvé(s)</small>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Posts Feed #}
+        {% if posts is empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-compass text-muted" style="font-size: 4rem;"></i>
+                <h4 class="mt-3 text-muted">Aucune publication</h4>
+                <p class="text-muted">Soyez le premier à partager votre expérience de voyage !</p>
+            </div>
+        {% endif %}
+
+        {% for post in posts %}
+        <div class="card shadow-sm border-0 mb-4 post-card" id="post-{{ post.id }}">
+            {# Post Header #}
+            <div class="card-header bg-transparent border-0 d-flex align-items-center justify-content-between py-3">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3 post-avatar"
+                         style="width:45px;height:45px;">
+                        <span class="text-white fw-bold">{{ post.auteur|first|upper }}</span>
+                    </div>
+                    <div>
+                        <strong>{{ post.auteur }}</strong>
+                        <br><small class="text-muted"><i class="far fa-clock me-1"></i>{{ post.dateCreation|date('d/m/Y à H:i') }}</small>
+                    </div>
+                </div>
+                {% if post.auteur == app.user.username or is_granted('ROLE_ADMIN') %}
+                <div class="dropdown">
+                    <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-h"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ path('app_post_edit', {id: post.id}) }}"><i class="fas fa-edit me-2"></i>Modifier</a></li>
+                        <li>
+                            <form action="{{ path('app_post_delete', {id: post.id}) }}" method="post"
+                                  onsubmit="return confirm('Supprimer cette publication ?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
+                                <button type="submit" class="dropdown-item text-danger"><i class="fas fa-trash me-2"></i>Supprimer</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            {# Post Content #}
+            <div class="card-body pt-0">
+                <p class="card-text mb-3">{{ post.description }}</p>
+                {% if post.cheminPhoto %}
+                    <div class="post-image-container mb-3">
+                        <img src="{{ asset('uploads/posts/' ~ post.cheminPhoto) }}" class="img-fluid rounded post-image"
+                             alt="Photo de voyage" loading="lazy">
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Reactions & Stats Bar #}
+            <div class="card-body border-top border-bottom py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="reaction-summary">
+                        {% set counts = post.reactionCounts %}
+                        {% for emoji, count in counts %}
+                            <span class="me-1" title="{{ reaction_types[emoji]|default(emoji) }}">{{ emoji }} {{ count }}</span>
+                        {% endfor %}
+                        {% if counts is empty %}
+                            <small class="text-muted">Aucune réaction</small>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <small class="text-muted">
+                            <i class="fas fa-heart text-danger me-1"></i>{{ post.likes }}
+                            <i class="fas fa-comment ms-3 me-1"></i>{{ post.comments|length }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            {# Action Buttons #}
+            <div class="card-body py-2">
+                <div class="d-flex justify-content-between">
+                    <button class="btn btn-light btn-sm like-btn flex-fill me-1" data-post-id="{{ post.id }}">
+                        <i class="fas fa-heart me-1"></i>J'aime <span class="likes-count">({{ post.likes }})</span>
+                    </button>
+                    <div class="btn-group flex-fill me-1">
+                        <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-smile me-1"></i>Réagir
+                        </button>
+                        <ul class="dropdown-menu reaction-picker">
+                            {% for emoji, label in reaction_types %}
+                            <li>
+                                <button class="dropdown-item react-btn" data-post-id="{{ post.id }}" data-reaction="{{ emoji }}">
+                                    <span class="reaction-emoji">{{ emoji }}</span> {{ label }}
+                                </button>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <button class="btn btn-light btn-sm flex-fill toggle-comments" data-target="comments-{{ post.id }}">
+                        <i class="fas fa-comment me-1"></i>Commenter ({{ post.comments|length }})
+                    </button>
+                </div>
+            </div>
+
+            {# Comments Section #}
+            <div class="card-body comments-section pt-0" id="comments-{{ post.id }}" style="display:none;">
+                {# Comment Form #}
+                <form action="{{ path('app_post_comment', {id: post.id}) }}" method="post" class="mb-3">
+                    <div class="input-group">
+                        <input type="text" name="comment[contenu]" class="form-control" placeholder="Écrire un commentaire..." required>
+                        <input type="hidden" name="comment[_token]" value="{{ csrf_token('comment') }}">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </form>
+
+                {# Comments List #}
+                {% for comment in post.comments %}
+                <div class="d-flex mb-2 comment-item">
+                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2 flex-shrink-0"
+                         style="width:32px;height:32px;">
+                        <span class="text-white small">{{ comment.auteur|first|upper }}</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="bg-light rounded p-2 comment-bubble">
+                            <strong class="small">{{ comment.auteur }}</strong>
+                            <p class="mb-0 small">{{ comment.contenu }}</p>
+                        </div>
+                        <small class="text-muted ms-2">{{ comment.dateCommentaire|date('d/m/Y H:i') }}</small>
+                    </div>
+                    {% if comment.auteur == app.user.username or is_granted('ROLE_ADMIN') %}
+                    <form action="{{ path('app_comment_delete', {id: comment.id}) }}" method="post" class="ms-1">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_comment' ~ comment.id) }}">
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0" title="Supprimer"
+                                onclick="return confirm('Supprimer ce commentaire ?')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                {% if post.comments is empty %}
+                    <p class="text-muted small text-center">Aucun commentaire. Soyez le premier !</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {# Right Sidebar - Stats #}
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow-sm border-0 sticky-top" style="top: 1rem;">
+            <div class="card-body text-center">
+                {% if app.user.profilePhotoPath %}
+                    <img src="{{ asset('uploads/profiles/' ~ app.user.profilePhotoPath) }}"
+                         class="rounded-circle mb-3 border border-3 border-primary" width="80" height="80"
+                         alt="{{ app.user.username }}" style="object-fit:cover">
+                {% else %}
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width:80px;height:80px;">
+                        <span class="text-white fw-bold fs-3">{{ app.user.username|first|upper }}</span>
+                    </div>
+                {% endif %}
+                <h6 class="fw-bold mb-1">{{ app.user.username }}</h6>
+                <small class="text-muted">Membre depuis {{ app.user.createdAt|date('M Y') }}</small>
+                <hr>
+                <a href="{{ path('app_profile') }}" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="fas fa-chart-bar me-1"></i>Voir mes statistiques
+                </a>
+            </div>
+
+            {# Quick Stats #}
+            <div class="card-body border-top">
+                <h6 class="fw-bold mb-3"><i class="fas fa-chart-pie me-2 text-primary"></i>Statistiques rapides</h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Total publications</span>
+                    <span class="badge bg-primary rounded-pill">{{ posts|length }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

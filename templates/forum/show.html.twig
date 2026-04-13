@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.description|slice(0, 50) }} - Forum Voyage{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <a href="{{ path('app_forum') }}" class="btn btn-outline-secondary btn-sm mb-3">
+            <i class="fas fa-arrow-left me-1"></i>Retour au fil
+        </a>
+
+        <div class="card shadow border-0">
+            {# Post Image #}
+            {% if post.cheminPhoto %}
+            <div class="post-show-image">
+                <img src="{{ asset('uploads/posts/' ~ post.cheminPhoto) }}" class="card-img-top" alt="Photo"
+                     style="max-height: 500px; object-fit: cover;">
+            </div>
+            {% endif %}
+
+            <div class="card-body p-4">
+                {# Author Info #}
+                <div class="d-flex align-items-center mb-4">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3"
+                         style="width:55px;height:55px;">
+                        <span class="text-white fw-bold fs-5">{{ post.auteur|first|upper }}</span>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{{ post.auteur }}</h5>
+                        <small class="text-muted"><i class="far fa-clock me-1"></i>{{ post.dateCreation|date('d/m/Y à H:i') }}</small>
+                    </div>
+                </div>
+
+                {# Description #}
+                <p class="fs-5 mb-4">{{ post.description }}</p>
+
+                {# Reactions Display #}
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% for emoji, count in reactionCounts %}
+                    <span class="badge bg-light text-dark border px-3 py-2 {{ userReaction == emoji ? 'border-primary bg-primary bg-opacity-10' : '' }}">
+                        {{ emoji }} {{ count }} {{ reaction_types[emoji]|default('') }}
+                    </span>
+                    {% endfor %}
+                </div>
+
+                {# Action Buttons #}
+                <div class="d-flex gap-2 mb-4">
+                    <button class="btn btn-outline-danger like-btn" data-post-id="{{ post.id }}">
+                        <i class="fas fa-heart me-1"></i>J'aime (<span class="likes-count">{{ post.likes }}</span>)
+                    </button>
+                    {% for emoji, label in reaction_types %}
+                    <button class="btn btn-outline-secondary btn-sm react-btn {{ userReaction == emoji ? 'active btn-primary text-white' : '' }}"
+                            data-post-id="{{ post.id }}" data-reaction="{{ emoji }}" title="{{ label }}">
+                        <span class="reaction-emoji-lg">{{ emoji }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <hr>
+
+                {# Comments Section #}
+                <h5 class="fw-bold mb-3"><i class="fas fa-comments me-2"></i>Commentaires ({{ post.comments|length }})</h5>
+
+                {# Add Comment Form #}
+                <form action="{{ path('app_post_comment', {id: post.id}) }}" method="post" class="mb-4">
+                    <div class="input-group">
+                        <input type="text" name="comment[contenu]" class="form-control form-control-lg"
+                               placeholder="Écrire un commentaire..." required>
+                        <input type="hidden" name="comment[_token]" value="{{ csrf_token('comment') }}">
+                        <button class="btn btn-primary px-4" type="submit">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+
+                {# Comments List #}
+                {% for comment in post.comments %}
+                <div class="d-flex mb-3 comment-item">
+                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3 flex-shrink-0"
+                         style="width:40px;height:40px;">
+                        <span class="text-white">{{ comment.auteur|first|upper }}</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="bg-light rounded p-3 comment-bubble">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>{{ comment.auteur }}</strong>
+                                <small class="text-muted">{{ comment.dateCommentaire|date('d/m/Y H:i') }}</small>
+                            </div>
+                            <p class="mb-0">{{ comment.contenu }}</p>
+                        </div>
+                    </div>
+                    {% if comment.auteur == app.user.username or is_granted('ROLE_ADMIN') %}
+                    <form action="{{ path('app_comment_delete', {id: comment.id}) }}" method="post" class="ms-2 align-self-center">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_comment' ~ comment.id) }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Supprimer ?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                {% if post.comments is empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-comment-slash text-muted fs-1"></i>
+                        <p class="text-muted mt-2">Aucun commentaire. Soyez le premier !</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
