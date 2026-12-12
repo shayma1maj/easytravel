@@ -1,45 +1,36 @@
-# EasyTravel — Travel Forum (Symfony)
+# EasyTravel (Symfony)
 
-The web version of a travel agency project developed at **ESPRIM** (engineering school, Tunisia). My part is the **forum module**: a small travel social network where users share photos of their trips, react, comment and follow their activity.
+Web app for a travel agency, made at ESPRIM in 2026. I worked on the **forum part**: users share photos from their trips, react to posts and comment.
 
-The desktop version of the same module, built with JavaFX, is here: [travel-forum-javafx](https://github.com/shayma1maj/travel-forum-javafx).
+I also made a desktop version of the same forum with JavaFX: [travel-forum-javafx](https://github.com/shayma1maj/travel-forum-javafx)
 
-## Features
+### Features
 
-- **Posts**: create, edit and delete posts with a description and a photo
-- **Reactions**: likes and emoji reactions on every post (AJAX, no page reload)
-- **Comments**: add and delete comments
-- **Post page**: detailed view of a post with its reactions and comments
-- **User accounts**: registration, login, profile page and profile editing
-- **Writing assistant**: suggestions for post descriptions, comments and destinations
-- **Admin dashboard**: statistics, moderation of posts, comments and users, role management
+* Posts with a photo and a description (create, edit, delete)
+* Likes and emoji reactions, sent with AJAX so the page doesn't reload
+* Comments
+* Register / login, profile page
+* Suggestions to help write a post description or a comment
+* Admin area: stats, moderation of posts, comments and users
 
-## Tech stack
+### Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | PHP 8.1+, Symfony 6.4 |
-| Templates | Twig |
-| Database | MySQL, Doctrine ORM and migrations |
-| Security | Symfony Security (authentication, roles) |
-| Architecture | MVC: Controllers, Entities, Repositories, Forms |
+PHP 8.1+, Symfony 6.4, Twig, Doctrine ORM, MySQL.
 
-## Data model
+Entities: `User`, `Post`, `Comment`, `Reaction`. Comments and reactions are removed automatically when their post is deleted (orphanRemoval).
 
-`User`, `Post`, `Comment`, `Reaction`. A post has many comments and reactions (deleted together with the post).
-
-## Getting started
+### Installation
 
 ```bash
 composer install
-# set DATABASE_URL in .env.local
+# configure DATABASE_URL in .env.local
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
 symfony serve
 ```
 
-Then open http://127.0.0.1:8000/forum
+Then go to http://127.0.0.1:8000/forum
 
-## Author
+### What I learned
 
-**Chaima Majdoub**, Data Science & AI engineering student at ESPRIM, Tunisia.
+Doing the same module twice (Java desktop, then Symfony) made the difference between the two approaches very clear: in JavaFX I wrote the SQL myself in a DAO, here Doctrine handles the database and the relations, and Twig separates the HTML from the logic.
