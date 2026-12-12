@@ -1,6 +1,6 @@
 # EasyTravel (Symfony)
 
-Web app for a travel agency, made at ESPRIM in 2026. I worked on the **forum part**: users share photos from their trips, react to posts and comment.
+Web app for a travel agency, a team project made at ESPRIM in 2026. My part was the **forum**: users share photos from their trips, react to posts and comment.
 
 I also made a desktop version of the same forum with JavaFX: [travel-forum-javafx](https://github.com/shayma1maj/travel-forum-javafx)
 
