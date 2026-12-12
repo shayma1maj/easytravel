@@ -26,7 +26,7 @@ The desktop version of the same module, built with JavaFX, is here: [travel-foru
 
 ## Data model
 
-`User`, `Post`, `Comment`, `Reaction`. A user has many posts; a post has many comments and reactions.
+`User`, `Post`, `Comment`, `Reaction`. A post has many comments and reactions (deleted together with the post).
 
 ## Getting started
 
